@@ -1,4 +1,5 @@
 from pathlib import Path
+import asyncio
 import aiosqlite
 
 SCHEMA = """
@@ -7,10 +8,9 @@ CREATE TABLE IF NOT EXISTS guild_config(
  guild_id INTEGER PRIMARY KEY, welcome_channel_id INTEGER, welcome_message TEXT,
  goodbye_channel_id INTEGER, goodbye_message TEXT, mod_log_channel_id INTEGER,
  ticket_category_id INTEGER, ticket_support_role_id INTEGER, anti_spam INTEGER DEFAULT 1,
- suggestion_channel_id INTEGER, suggestion_review_channel_id INTEGER,
- giveaway_channel_id INTEGER, autorole_id INTEGER, birthday_channel_id INTEGER,
- birthday_role_id INTEGER, staff_role_id INTEGER, log_messages INTEGER DEFAULT 0,
- log_members INTEGER DEFAULT 0, log_server INTEGER DEFAULT 0
+ suggestion_channel_id INTEGER, suggestion_review_channel_id INTEGER, giveaway_channel_id INTEGER,
+ autorole_id INTEGER, birthday_channel_id INTEGER, birthday_role_id INTEGER, staff_role_id INTEGER,
+ log_messages INTEGER DEFAULT 0, log_members INTEGER DEFAULT 0, log_server INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,target_id INTEGER,moderator_id INTEGER,action TEXT,reason TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,channel_id INTEGER UNIQUE,opener_id INTEGER,claimed_by INTEGER,status TEXT DEFAULT 'open');
@@ -26,23 +26,28 @@ CREATE TABLE IF NOT EXISTS custom_commands(guild_id INTEGER,name TEXT,response T
 CREATE TABLE IF NOT EXISTS automations(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,keyword TEXT,response TEXT,enabled INTEGER DEFAULT 1);
 CREATE TABLE IF NOT EXISTS audit_events(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,actor_id INTEGER,action TEXT,target TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 """
-
 class Database:
-    def __init__(self,path): self.path=path; self.conn=None
+    def __init__(self,path): self.path=path; self.conn=None; self.lock=asyncio.Lock()
     async def connect(self):
         Path(self.path).parent.mkdir(parents=True,exist_ok=True)
-        self.conn=await aiosqlite.connect(self.path)
-        self.conn.row_factory=aiosqlite.Row
+        self.conn=await aiosqlite.connect(self.path); self.conn.row_factory=aiosqlite.Row
         await self.conn.executescript(SCHEMA)
+        existing={r["name"] for r in await (await self.conn.execute("PRAGMA table_info(guild_config)")).fetchall()}
+        additions={"suggestion_channel_id":"INTEGER","suggestion_review_channel_id":"INTEGER","giveaway_channel_id":"INTEGER","autorole_id":"INTEGER","birthday_channel_id":"INTEGER","birthday_role_id":"INTEGER","staff_role_id":"INTEGER","log_messages":"INTEGER DEFAULT 0","log_members":"INTEGER DEFAULT 0","log_server":"INTEGER DEFAULT 0"}
+        for name,kind in additions.items():
+            if name not in existing: await self.conn.execute(f"ALTER TABLE guild_config ADD COLUMN {name} {kind}")
         await self.conn.commit()
     async def close(self):
         if self.conn: await self.conn.close()
     async def execute(self,sql,args=()):
-        c=await self.conn.execute(sql,args); await self.conn.commit(); return c.lastrowid
+        async with self.lock:
+            c=await self.conn.execute(sql,args); await self.conn.commit(); return c.lastrowid
     async def one(self,sql,args=()):
-        c=await self.conn.execute(sql,args); return await c.fetchone()
+        async with self.lock:
+            c=await self.conn.execute(sql,args); return await c.fetchone()
     async def all(self,sql,args=()):
-        c=await self.conn.execute(sql,args); return await c.fetchall()
+        async with self.lock:
+            c=await self.conn.execute(sql,args); return await c.fetchall()
     async def guild(self,gid):
         await self.execute("INSERT OR IGNORE INTO guild_config(guild_id) VALUES(?)",(gid,))
         return await self.one("SELECT * FROM guild_config WHERE guild_id=?",(gid,))
@@ -52,3 +57,16 @@ class Database:
         await self.guild(gid)
         cols=",".join(f"{k}=?" for k in values)
         await self.execute(f"UPDATE guild_config SET {cols} WHERE guild_id=?",(*values.values(),gid))
+    async def transfer(self,guild_id,sender_id,receiver_id,amount):
+        async with self.lock:
+            await self.conn.execute("BEGIN IMMEDIATE")
+            try:
+                cur=await self.conn.execute("UPDATE stats SET coins=coins-? WHERE guild_id=? AND user_id=? AND coins>=?",(amount,guild_id,sender_id,amount))
+                if cur.rowcount!=1:
+                    await self.conn.rollback(); return False
+                await self.conn.execute("INSERT INTO stats(guild_id,user_id,coins) VALUES(?,?,?) ON CONFLICT(guild_id,user_id) DO UPDATE SET coins=coins+excluded.coins",(guild_id,receiver_id,amount))
+                await self.conn.execute("INSERT INTO transactions(guild_id,user_id,amount,kind) VALUES(?,?,?,'transfer_sent')",(guild_id,sender_id,-amount))
+                await self.conn.execute("INSERT INTO transactions(guild_id,user_id,amount,kind) VALUES(?,?,?,'transfer_received')",(guild_id,receiver_id,amount))
+                await self.conn.commit(); return True
+            except Exception:
+                await self.conn.rollback(); raise
