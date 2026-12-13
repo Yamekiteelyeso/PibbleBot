@@ -22,10 +22,10 @@ class Suggestions(commands.Cog):
         await i.response.send_message(f"Canal configurado: {channel.mention}",ephemeral=True)
     @app_commands.command(name="suggestion-status",description="Actualiza el estado de una sugerencia.")
     @staff()
-    async def status(self,i:discord.Interaction,suggestion_id:int,status:app_commands.Choice[str]):
+    async def status(self,i:discord.Interaction,suggestion_id:int,status:str):
         row=await self.bot.db.one("SELECT message_id FROM suggestions WHERE id=? AND guild_id=?",(suggestion_id,i.guild_id))
         if not row: return await i.response.send_message("No existe esa sugerencia.",ephemeral=True)
-        await self.bot.db.execute("UPDATE suggestions SET status=? WHERE id=?",(status.value,suggestion_id))
+        await self.bot.db.execute("UPDATE suggestions SET status=? WHERE id=?",(status,suggestion_id))
         await i.response.send_message(f"Sugerencia #{suggestion_id}: {status.value}.",ephemeral=True)
     @status.autocomplete("status")
     async def status_choices(self,i,current):
