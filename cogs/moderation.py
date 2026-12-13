@@ -20,7 +20,7 @@ class Moderation(commands.Cog):
             await ch.send(embed=e)
         return n
     def hierarchy(self,i,m):
-        return i.user.id==i.guild.owner_id or (m.id!=i.guild.owner_id and m.top_role<m.top_role and m.top_role<i.user.top_role and m.top_role<i.guild.me.top_role)
+        return i.user.id==i.guild.owner_id or (m.id!=i.guild.owner_id and m.top_role<i.user.top_role and m.top_role<i.guild.me.top_role)
     @app_commands.command(name="ban",description="Banea a un miembro.")
     @staff()
     @app_commands.checks.bot_has_permissions(ban_members=True)
