@@ -20,10 +20,10 @@ class Roles(commands.Cog):
         await i.response.send_message(f"Autorol: {role.mention if role else 'desactivado'}.",ephemeral=True)
     @app_commands.command(name="role",description="Añade o retira un rol a un miembro.")
     @staff()
-    async def role(self,i:discord.Interaction,member:discord.Member,role:discord.Role,action:app_commands.Choice[str]):
+    async def role(self,i:discord.Interaction,member:discord.Member,role:discord.Role,action:str):
         if role>=i.guild.me.top_role or role>=i.user.top_role and i.user.id!=i.guild.owner_id:
             return await i.response.send_message("Jerarquía de roles insuficiente.",ephemeral=True)
-        if action.value=="add": await member.add_roles(role,reason=f"Gestionado por {i.user}")
+        if action=="add": await member.add_roles(role,reason=f"Gestionado por {i.user}")
         else: await member.remove_roles(role,reason=f"Gestionado por {i.user}")
         await i.response.send_message(f"Rol {action.value}: {role.mention} → {member.mention}.",ephemeral=True)
     @role.autocomplete("action")
