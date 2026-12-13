@@ -1,3 +1,4 @@
+import asyncio
 import time
 from collections import defaultdict, deque
 
@@ -23,7 +24,7 @@ class AntiNuke(commands.Cog):
         if not guild.me.guild_permissions.view_audit_log:
             return
 
-        await discord.utils.sleep_until(discord.utils.utcnow() + discord.utils.timedelta(seconds=1))
+        await asyncio.sleep(1)
         entry_found = None
         try:
             async for entry in guild.audit_logs(limit=8, action=action):
