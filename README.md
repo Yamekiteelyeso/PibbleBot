@@ -21,6 +21,10 @@ python main.py
 
 Configura `DISCORD_TOKEN` en `.env`. Nunca subas ese archivo ni compartas el token. La base SQLite queda en `data/pibble.sqlite3`; conserva ese archivo para mantener los datos. Las migraciones de esquema se ejecutan al iniciar.
 
+## Despliegue en Bot-Hosting / Pterodactyl
+
+Consulta [BOT_HOSTING.md](BOT_HOSTING.md). Configura Python 3.11, instala `pip install -r requirements.txt`, define `DISCORD_TOKEN` y ejecuta `python -u main.py`. No requiere abrir puertos. Mantén `data/pibble.sqlite3` en almacenamiento persistente; no ejecutes dos instancias contra la misma SQLite.
+
 ## Comandos disponibles
 
 ### Moderación
