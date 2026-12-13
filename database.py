@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS guild_config(
  ticket_category_id INTEGER, ticket_support_role_id INTEGER, anti_spam INTEGER DEFAULT 1,
  suggestion_channel_id INTEGER, suggestion_review_channel_id INTEGER, giveaway_channel_id INTEGER,
  autorole_id INTEGER, birthday_channel_id INTEGER, birthday_role_id INTEGER, staff_role_id INTEGER,
- log_messages INTEGER DEFAULT 0, log_members INTEGER DEFAULT 0, log_server INTEGER DEFAULT 0
+ log_messages INTEGER DEFAULT 0, log_members INTEGER DEFAULT 0, log_server INTEGER DEFAULT 0,
+ anti_nuke_enabled INTEGER DEFAULT 0, anti_nuke_threshold INTEGER DEFAULT 4, anti_nuke_window INTEGER DEFAULT 10
 );
 CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,target_id INTEGER,moderator_id INTEGER,action TEXT,reason TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,channel_id INTEGER UNIQUE,opener_id INTEGER,claimed_by INTEGER,status TEXT DEFAULT 'open');
@@ -36,7 +37,7 @@ class Database:
         self.conn=await aiosqlite.connect(self.path); self.conn.row_factory=aiosqlite.Row
         await self.conn.executescript(SCHEMA)
         existing={r["name"] for r in await (await self.conn.execute("PRAGMA table_info(guild_config)")).fetchall()}
-        additions={"suggestion_channel_id":"INTEGER","suggestion_review_channel_id":"INTEGER","giveaway_channel_id":"INTEGER","autorole_id":"INTEGER","birthday_channel_id":"INTEGER","birthday_role_id":"INTEGER","staff_role_id":"INTEGER","log_messages":"INTEGER DEFAULT 0","log_members":"INTEGER DEFAULT 0","log_server":"INTEGER DEFAULT 0"}
+        additions={"suggestion_channel_id":"INTEGER","suggestion_review_channel_id":"INTEGER","giveaway_channel_id":"INTEGER","autorole_id":"INTEGER","birthday_channel_id":"INTEGER","birthday_role_id":"INTEGER","staff_role_id":"INTEGER","log_messages":"INTEGER DEFAULT 0","log_members":"INTEGER DEFAULT 0","log_server":"INTEGER DEFAULT 0","anti_nuke_enabled":"INTEGER DEFAULT 0","anti_nuke_threshold":"INTEGER DEFAULT 4","anti_nuke_window":"INTEGER DEFAULT 10"}
         for name,kind in additions.items():
             if name not in existing: await self.conn.execute(f"ALTER TABLE guild_config ADD COLUMN {name} {kind}")
         await self.conn.commit()
@@ -55,7 +56,7 @@ class Database:
         await self.execute("INSERT OR IGNORE INTO guild_config(guild_id) VALUES(?)",(gid,))
         return await self.one("SELECT * FROM guild_config WHERE guild_id=?",(gid,))
     async def set(self,gid,**values):
-        allowed={"welcome_channel_id","welcome_message","goodbye_channel_id","goodbye_message","mod_log_channel_id","ticket_category_id","ticket_support_role_id","anti_spam","suggestion_channel_id","suggestion_review_channel_id","giveaway_channel_id","autorole_id","birthday_channel_id","birthday_role_id","staff_role_id","log_messages","log_members","log_server"}
+        allowed={"welcome_channel_id","welcome_message","goodbye_channel_id","goodbye_message","mod_log_channel_id","ticket_category_id","ticket_support_role_id","anti_spam","suggestion_channel_id","suggestion_review_channel_id","giveaway_channel_id","autorole_id","birthday_channel_id","birthday_role_id","staff_role_id","log_messages","log_members","log_server","anti_nuke_enabled","anti_nuke_threshold","anti_nuke_window"}
         if not values or not set(values)<=allowed: raise ValueError("Invalid config")
         await self.guild(gid)
         cols=",".join(f"{k}=?" for k in values)
