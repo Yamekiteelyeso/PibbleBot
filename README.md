@@ -1,32 +1,62 @@
-# Pibble Bot
+# Pibble Bot — Pibble Community
 
-Bot multipropósito de Pibble Community. Primera etapa implementada: base modular, SQLite, configuración por servidor, moderación, bienvenida/despedida, tickets interactivos persistentes, antispam configurable, utilidades y XP/economía diaria.
+Bot modular para Discord, Python 3.11+, discord.py 2.x y SQLite. Esta rama incluye una primera versión funcional ampliada. No se debe interpretar como que todas las funciones comerciales de la especificación están terminadas: los módulos no listados abajo siguen pendientes o requieren integración externa.
 
-## Requisitos
-Python 3.11+. En Discord Developer Portal habilita Server Members Intent y Message Content Intent.
+## Requisitos e instalación
+- Python 3.11 o superior.
+- Activar en Discord Developer Portal los intents **Server Members Intent** y **Message Content Intent**.
+- Invitar con scopes `bot` y `applications.commands`.
+- Dar únicamente los permisos necesarios: gestionar mensajes, canales, roles, moderar miembros, expulsar/bane ar según los módulos activados, ver historial, añadir reacciones y ver invitaciones.
 
-## Instalación
-1. Crea un entorno virtual: python -m venv .venv
-2. Actívalo e instala: pip install -r requirements.txt
-3. Copia .env.example a .env y configura DISCORD_TOKEN.
-4. Ejecuta: python main.py
+```bash
+python -m venv .venv
+# Linux/macOS
+source .venv/bin/activate
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env
+python main.py
+```
 
-Invita el bot con los scopes bot y applications.commands. No publiques el token.
+Configura `DISCORD_TOKEN` en `.env`. Nunca subas ese archivo ni compartas el token. La base SQLite queda en `data/pibble.sqlite3`; conserva ese archivo para mantener los datos. Las migraciones de esquema se ejecutan al iniciar.
 
-## Comandos
-Moderación: /ban, /kick, /timeout, /warn, /purge.
-Tickets: /ticket-config, /ticket-panel.
-Configuración: /setup, /config-welcome, /config-goodbye, /config-modlogs, /security.
-Comunidad: /rank, /daily.
-Utilidades: /ping, /avatar, /userinfo.
+## Comandos disponibles
 
-Las plantillas admiten {user}, {username}, {server}, {member_count}. La base se guarda en data/pibble.sqlite3; conserva ese archivo para mantener los datos.
+### Moderación
+`/ban`, `/unban`, `/kick`, `/timeout`, `/untimeout`, `/warn`, `/warnlist`, `/purge`, `/slowmode`, `/lock`, `/unlock`.
 
-## Permisos
-El bot requiere permisos de moderación, gestión de canales y mensajes según los módulos utilizados. La jerarquía de roles se valida en sanciones. Los intents privilegiados deben activarse también en Developer Portal.
+### Tickets
+`/ticket-config`, `/ticket-panel`. Panel persistente con crear, reclamar y cerrar. Los tickets se crean como canales privados; se recomienda probar permisos y jerarquías en un servidor de staging.
 
-## Pruebas
-Ejecuta pytest. Las pruebas integrales con Discord requieren una aplicación y servidor de pruebas.
+### Configuración y seguridad
+`/setup`, `/security`, `/config-welcome`, `/config-goodbye`, `/config-modlogs`, `/autorole`, `/role`, `/suggestion-setup`, `/birthday-setup`, `/staff-setup`.
 
-## Desarrollo por etapas
-La siguiente fase ampliará logs, transcripciones HTML, sanciones temporales persistentes, seguridad anti-nuke, sugerencias, sorteos, autoroles, invitaciones, staff, recordatorios y automatizaciones. Las integraciones externas permanecerán desactivadas hasta configurar credenciales reales.
+### Comunidad y economía
+`/rank`, `/daily`, `/balance`, `/work`, `/pay`, `/richest`, `/birthday`, `/remind`, `/invites`, `/invite-top`.
+
+### Participación y gestión
+`/suggest`, `/suggestion-status`, `/giveaway`, `/poll`, `/staff-note`, `/staff-history`, `/backup-config`, `/autoresponse-add`, `/autoresponse-remove`.
+
+### Utilidades
+`/ping`, `/avatar`, `/userinfo`, `/help` (también disponible como comando de prefijo híbrido).
+
+Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{server}` y `{member_count}`.
+
+## Permisos y limitaciones actuales
+- La lectura y atribución de invitaciones requiere permiso **Manage Server** y puede no identificar invitaciones vanity, temporales o casos donde Discord no exponga un incremento de usos.
+- Antispam usa límites básicos por ventana temporal; no es un sistema anti-nuke ni una garantía contra raids.
+- Los registros de mensajes dependen de los eventos e intents disponibles y no recuperan mensajes anteriores.
+- El respaldo exporta la configuración propia del bot; no restaura mensajes, canales borrados ni datos que Discord no permita recuperar.
+- Los sorteos usan reacciones y requieren que el bot pueda leerlas.
+- Los cumpleaños se anuncian en UTC; zona horaria configurable y control de anuncios duplicados quedan pendientes.
+- No se incluyen todavía música, proveedor de IA, pagos reales ni integraciones externas sin credenciales y servicios verificados.
+
+## Pruebas y CI
+`pytest -q` ejecuta pruebas de SQLite, aislamiento por servidor, transferencias atómicas y migración de bases antiguas. GitHub Actions ejecuta `compileall` y pytest en cada push y pull request. La prueba de integración con Discord necesita un bot de pruebas y un servidor separado.
+
+## Seguridad operativa
+Usa un servidor de pruebas antes de producción. Mantén el rol del bot por encima de los roles que deba gestionar y por debajo de los roles de máxima confianza. Limita permisos de staff y revisa los canales de logs. No ejecutes el bot como administrador del servidor si no es necesario.
+
+## Estado del alcance
+Esta versión incluye módulos funcionales iniciales de moderación, bienvenida/despedida, tickets, antispam, logs de mensajes y miembros, XP, economía básica, sugerencias, sorteos, autoroles, cumpleaños, invitaciones, recordatorios, notas de staff, encuestas, respuestas automáticas y exportación de configuración. Todavía faltan, entre otros, transcripciones HTML, sanciones temporales gestionadas por el bot, anti-nuke basado en auditoría y recuperación, sistema de apelaciones, panel de staff completo, marketplace, misiones, achievements, comandos custom avanzados, dashboard web, IA, música y backups completos. No se deben anunciar como disponibles hasta implementarlos y probarlos.
