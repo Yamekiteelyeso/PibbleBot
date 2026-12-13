@@ -24,7 +24,7 @@ class TicketControls(discord.ui.View):
         async for message in i.channel.history(limit=500, oldest_first=True):
             stamp = message.created_at.strftime("%Y-%m-%d %H:%M:%S UTC")
             author = html.escape(f"{message.author} ({message.author.id})")
-            body = html.escape(message.content or "[Sin texto]").replace("\\n", "<br>")
+            body = html.escape(message.content or "[Sin texto]").replace(chr(10), "<br>")
             attachments = "".join(
                 f'<div class="attachment"><a href="{html.escape(a.url, quote=True)}">{html.escape(a.filename)}</a></div>'
                 for a in message.attachments
