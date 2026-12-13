@@ -11,10 +11,13 @@ class Giveaways(commands.Cog):
     @staff()
     async def giveaway(self,i:discord.Interaction,prize:str,minutes:app_commands.Range[int,1,10080],winners:app_commands.Range[int,1,20]=1):
         await i.response.defer(ephemeral=True)
+        cfg=await self.bot.db.guild(i.guild_id)
+        channel=i.guild.get_channel(cfg['giveaway_channel_id']) if cfg['giveaway_channel_id'] else i.channel
+        if not isinstance(channel,discord.TextChannel): channel=i.channel
         end=time.time()+minutes*60
         e=discord.Embed(title="SORTEO",description=f"**Premio:** {prize}\n**Ganadores:** {winners}\nTermina: <t:{int(end)}:R>\nReacciona con 🎉 para participar.",color=discord.Color.gold())
-        msg=await i.channel.send(embed=e); await msg.add_reaction("🎉")
-        await self.bot.db.execute("INSERT INTO giveaways(guild_id,channel_id,message_id,prize,winners,ends_at) VALUES(?,?,?,?,?,?)",(i.guild_id,i.channel_id,msg.id,prize,winners,end))
+        msg=await channel.send(embed=e); await msg.add_reaction("🎉")
+        await self.bot.db.execute("INSERT INTO giveaways(guild_id,channel_id,message_id,prize,winners,ends_at) VALUES(?,?,?,?,?,?)",(i.guild_id,channel.id,msg.id,prize,winners,end))
         await i.followup.send(f"Sorteo creado: {msg.jump_url}",ephemeral=True)
     @commands.Cog.listener()
     async def on_raw_reaction_add(self,p):
