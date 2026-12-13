@@ -46,7 +46,7 @@ class AdvancedModeration(commands.Cog):
     async def tempban(
         self,
         interaction: discord.Interaction,
-        user_id: app_commands.Range[int, 1, 9223372036854775807],
+        user_id: app_commands.Range[int, 1, 9007199254740991],
         minutes: app_commands.Range[int, 1, 525600],
         reason: str,
     ):
