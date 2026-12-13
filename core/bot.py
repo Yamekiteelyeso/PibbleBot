@@ -9,6 +9,7 @@ class PibbleBot(commands.Bot):
         intents=discord.Intents.default(); intents.members=True; intents.message_content=True
         super().__init__(command_prefix=commands.when_mentioned,intents=intents,
           allowed_mentions=discord.AllowedMentions(everyone=False,users=True,roles=False))
+        self.remove_command("help")
         self.settings=settings; self.db=Database(settings.database_path)
     async def setup_hook(self):
         await self.db.connect()
