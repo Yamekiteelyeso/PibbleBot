@@ -28,10 +28,10 @@ Consulta [BOT_HOSTING.md](BOT_HOSTING.md). Configura Python 3.11, instala `pip i
 ## Comandos disponibles
 
 ### Moderación
-`/ban`, `/unban`, `/kick`, `/timeout`, `/untimeout`, `/warn`, `/warnlist`, `/purge`, `/slowmode`, `/lock`, `/unlock`.
+`/ban`, `/unban`, `/kick`, `/timeout`, `/untimeout`, `/tempban`, `/warn`, `/warnlist`, `/purge`, `/slowmode`, `/lock`, `/unlock`, `/appeal`, `/appeal-review`, `/antinuke-config`.
 
 ### Tickets
-`/ticket-config`, `/ticket-panel`. Panel persistente con crear, reclamar y cerrar. Los tickets se crean como canales privados; se recomienda probar permisos y jerarquías en un servidor de staging.
+`/ticket-config`, `/ticket-panel`. Panel persistente con crear, reclamar y cerrar. Al cerrar, adjunta una transcripción HTML de hasta 500 mensajes. Los tickets se crean como canales privados; prueba permisos y jerarquías en staging.
 
 ### Configuración y seguridad
 `/setup`, `/security`, `/config-welcome`, `/config-goodbye`, `/config-modlogs`, `/autorole`, `/role`, `/suggestion-setup`, `/birthday-setup`, `/staff-setup`.
@@ -49,7 +49,7 @@ Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{serve
 
 ## Permisos y limitaciones actuales
 - La lectura y atribución de invitaciones requiere permiso **Manage Server** y puede no identificar invitaciones vanity, temporales o casos donde Discord no exponga un incremento de usos.
-- Antispam usa límites básicos por ventana temporal; no es un sistema anti-nuke ni una garantía contra raids.
+- Antispam usa límites básicos por ventana temporal. Anti-nuke ofrece alertas de ráfagas por audit log (canales, roles, bans y webhooks), está desactivado por defecto y requiere `View Audit Log` y canal de logs. Es detección/alerta, no rollback ni bloqueo automático; no garantiza protección contra raids.
 - Los registros de mensajes dependen de los eventos e intents disponibles y no recuperan mensajes anteriores.
 - El respaldo exporta la configuración propia del bot; no restaura mensajes, canales borrados ni datos que Discord no permita recuperar.
 - Los sorteos usan reacciones y requieren que el bot pueda leerlas.
@@ -63,4 +63,4 @@ Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{serve
 Usa un servidor de pruebas antes de producción. Mantén el rol del bot por encima de los roles que deba gestionar y por debajo de los roles de máxima confianza. Limita permisos de staff y revisa los canales de logs. No ejecutes el bot como administrador del servidor si no es necesario.
 
 ## Estado del alcance
-Esta versión incluye módulos funcionales iniciales de moderación, bienvenida/despedida, tickets, antispam, logs de mensajes y miembros, XP, economía básica, sugerencias, sorteos, autoroles, cumpleaños, invitaciones, recordatorios, notas de staff, encuestas, respuestas automáticas y exportación de configuración. Todavía faltan, entre otros, transcripciones HTML, sanciones temporales gestionadas por el bot, anti-nuke basado en auditoría y recuperación, sistema de apelaciones, panel de staff completo, marketplace, misiones, achievements, comandos custom avanzados, dashboard web, IA, música y backups completos. No se deben anunciar como disponibles hasta implementarlos y probarlos.
+Esta versión incluye módulos funcionales iniciales de moderación, sanciones temporales con expiración persistente, apelaciones, bienvenida/despedida, tickets con transcripciones HTML, antispam, alertas anti-nuke por audit log, logs, XP, economía básica, sugerencias, sorteos, autoroles, cumpleaños, invitaciones, recordatorios, notas de staff, encuestas, respuestas automáticas y exportación de configuración. Todavía faltan, entre otros, cuarentena/rollback anti-nuke, panel de staff completo, marketplace, misiones, achievements, comandos custom avanzados, dashboard web, IA, música y backups completos. No se deben anunciar como disponibles hasta implementarlos y probarlos.
