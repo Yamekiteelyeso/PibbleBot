@@ -21,8 +21,8 @@ def test_transfer_is_atomic_and_prevents_negative_balance(tmp_path):
         try:
             await db.execute("INSERT INTO stats(guild_id,user_id,coins) VALUES(1,10,50)")
             assert await db.transfer(1,10,20,30)
-            assert await db.one("SELECT coins FROM stats WHERE guild_id=1 AND user_id=10")["coins"] == 20
-            assert await db.one("SELECT coins FROM stats WHERE guild_id=1 AND user_id=20")["coins"] == 30
+            assert (await db.one("SELECT coins FROM stats WHERE guild_id=1 AND user_id=10"))["coins"] == 20
+            assert (await db.one("SELECT coins FROM stats WHERE guild_id=1 AND user_id=20"))["coins"] == 30
             assert not await db.transfer(1,10,20,100)
         finally: await db.close()
     asyncio.run(run())
