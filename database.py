@@ -1,29 +1,53 @@
 from pathlib import Path
 import aiosqlite
-SCHEMA="""
+
+SCHEMA = """
 PRAGMA journal_mode=WAL;
-CREATE TABLE IF NOT EXISTS guild_config(guild_id INTEGER PRIMARY KEY,welcome_channel_id INTEGER,welcome_message TEXT,goodbye_channel_id INTEGER,goodbye_message TEXT,mod_log_channel_id INTEGER,ticket_category_id INTEGER,ticket_support_role_id INTEGER,anti_spam INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS guild_config(
+ guild_id INTEGER PRIMARY KEY, welcome_channel_id INTEGER, welcome_message TEXT,
+ goodbye_channel_id INTEGER, goodbye_message TEXT, mod_log_channel_id INTEGER,
+ ticket_category_id INTEGER, ticket_support_role_id INTEGER, anti_spam INTEGER DEFAULT 1,
+ suggestion_channel_id INTEGER, suggestion_review_channel_id INTEGER,
+ giveaway_channel_id INTEGER, autorole_id INTEGER, birthday_channel_id INTEGER,
+ birthday_role_id INTEGER, staff_role_id INTEGER, log_messages INTEGER DEFAULT 0,
+ log_members INTEGER DEFAULT 0, log_server INTEGER DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,target_id INTEGER,moderator_id INTEGER,action TEXT,reason TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,channel_id INTEGER UNIQUE,opener_id INTEGER,claimed_by INTEGER,status TEXT DEFAULT 'open');
 CREATE TABLE IF NOT EXISTS stats(guild_id INTEGER,user_id INTEGER,xp INTEGER DEFAULT 0,coins INTEGER DEFAULT 0,last_xp REAL DEFAULT 0,last_daily TEXT,PRIMARY KEY(guild_id,user_id));
+CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,user_id INTEGER,message_id INTEGER,content TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS giveaways(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,channel_id INTEGER,message_id INTEGER,prize TEXT,winners INTEGER,ends_at REAL,ended INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS giveaway_entries(giveaway_id INTEGER,user_id INTEGER,PRIMARY KEY(giveaway_id,user_id));
+CREATE TABLE IF NOT EXISTS birthdays(guild_id INTEGER,user_id INTEGER,month INTEGER,day INTEGER,PRIMARY KEY(guild_id,user_id));
+CREATE TABLE IF NOT EXISTS reminders(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER,channel_id INTEGER,due_at REAL,text TEXT,sent INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS staff_notes(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,user_id INTEGER,author_id INTEGER,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS transactions(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,user_id INTEGER,amount INTEGER,kind TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS custom_commands(guild_id INTEGER,name TEXT,response TEXT,PRIMARY KEY(guild_id,name));
+CREATE TABLE IF NOT EXISTS automations(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,keyword TEXT,response TEXT,enabled INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS audit_events(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,actor_id INTEGER,action TEXT,target TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 """
+
 class Database:
     def __init__(self,path): self.path=path; self.conn=None
     async def connect(self):
         Path(self.path).parent.mkdir(parents=True,exist_ok=True)
-        self.conn=await aiosqlite.connect(self.path); self.conn.row_factory=aiosqlite.Row
-        await self.conn.executescript(SCHEMA); await self.conn.commit()
+        self.conn=await aiosqlite.connect(self.path)
+        self.conn.row_factory=aiosqlite.Row
+        await self.conn.executescript(SCHEMA)
+        await self.conn.commit()
     async def close(self):
         if self.conn: await self.conn.close()
     async def execute(self,sql,args=()):
         c=await self.conn.execute(sql,args); await self.conn.commit(); return c.lastrowid
     async def one(self,sql,args=()):
         c=await self.conn.execute(sql,args); return await c.fetchone()
+    async def all(self,sql,args=()):
+        c=await self.conn.execute(sql,args); return await c.fetchall()
     async def guild(self,gid):
         await self.execute("INSERT OR IGNORE INTO guild_config(guild_id) VALUES(?)",(gid,))
         return await self.one("SELECT * FROM guild_config WHERE guild_id=?",(gid,))
     async def set(self,gid,**values):
-        allowed={"welcome_channel_id","welcome_message","goodbye_channel_id","goodbye_message","mod_log_channel_id","ticket_category_id","ticket_support_role_id","anti_spam"}
+        allowed={"welcome_channel_id","welcome_message","goodbye_channel_id","goodbye_message","mod_log_channel_id","ticket_category_id","ticket_support_role_id","anti_spam","suggestion_channel_id","suggestion_review_channel_id","giveaway_channel_id","autorole_id","birthday_channel_id","birthday_role_id","staff_role_id","log_messages","log_members","log_server"}
         if not values or not set(values)<=allowed: raise ValueError("Invalid config")
         await self.guild(gid)
         cols=",".join(f"{k}=?" for k in values)
