@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS transactions(id INTEGER PRIMARY KEY AUTOINCREMENT,gui
 CREATE TABLE IF NOT EXISTS custom_commands(guild_id INTEGER,name TEXT,response TEXT,PRIMARY KEY(guild_id,name));
 CREATE TABLE IF NOT EXISTS automations(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,keyword TEXT,response TEXT,enabled INTEGER DEFAULT 1);
 CREATE TABLE IF NOT EXISTS audit_events(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,actor_id INTEGER,action TEXT,target TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS timed_bans(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,user_id INTEGER,expires_at REAL,reason TEXT,active INTEGER DEFAULT 1);
+CREATE INDEX IF NOT EXISTS idx_timed_bans_due ON timed_bans(active,expires_at);
+CREATE TABLE IF NOT EXISTS appeals(id INTEGER PRIMARY KEY AUTOINCREMENT,guild_id INTEGER,case_id INTEGER UNIQUE,user_id INTEGER,reason TEXT,status TEXT DEFAULT 'pending',reviewer_id INTEGER,review_note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT);
 """
 class Database:
     def __init__(self,path): self.path=path; self.conn=None; self.lock=asyncio.Lock()
