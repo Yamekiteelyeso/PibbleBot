@@ -23,14 +23,8 @@ class Economy(commands.Cog):
     @app_commands.command(name="pay",description="Transfiere monedas a otro miembro.")
     async def pay(self,i:discord.Interaction,member:discord.Member,amount:app_commands.Range[int,1,1000000]):
         if member.bot or member.id==i.user.id: return await i.response.send_message("Destinatario no válido.",ephemeral=True)
-        async with self.bot.db.conn.execute("BEGIN IMMEDIATE"):
-            pass
-        own=await self.balance(i.guild_id,i.user.id)
-        if own<amount: return await i.response.send_message("No tienes saldo suficiente.",ephemeral=True)
-        await self.bot.db.execute("UPDATE stats SET coins=coins-? WHERE guild_id=? AND user_id=?",(amount,i.guild_id,i.user.id))
-        await self.bot.db.execute("INSERT INTO stats(guild_id,user_id,coins) VALUES(?,?,?) ON CONFLICT(guild_id,user_id) DO UPDATE SET coins=coins+excluded.coins",(i.guild_id,member.id,amount))
-        await self.bot.db.execute("INSERT INTO transactions(guild_id,user_id,amount,kind) VALUES(?,?,?,'transfer_sent')",(i.guild_id,i.user.id,-amount))
-        await self.bot.db.execute("INSERT INTO transactions(guild_id,user_id,amount,kind) VALUES(?,?,?,'transfer_received')",(i.guild_id,member.id,amount))
+        ok=await self.bot.db.transfer(i.guild_id,i.user.id,member.id,amount)
+        if not ok: return await i.response.send_message("No tienes saldo suficiente.",ephemeral=True)
         await i.response.send_message(f"Transferiste {amount:,} monedas a {member.mention}.",ephemeral=True)
     @app_commands.command(name="richest",description="Top 10 de usuarios con más monedas.")
     async def richest(self,i:discord.Interaction):
