@@ -18,13 +18,13 @@ class Community(commands.Cog):
         await self.bot.db.execute("INSERT INTO stats(guild_id,user_id,xp) VALUES(?,?,?) ON CONFLICT(guild_id,user_id) DO UPDATE SET xp=xp+excluded.xp",(m.guild.id,m.author.id,random.randint(15,25)))
         await self.bot.db.execute("UPDATE stats SET last_xp=? WHERE guild_id=? AND user_id=?",(now,m.guild.id,m.author.id))
     @app_commands.command(name="rank",description="Consulta tu nivel.")
-    async def rank(self,i,member:discord.Member|None=None):
+    async def rank(self,i:discord.Interaction,member:discord.Member|None=None):
         m=member or i.user; r=await self.bot.db.one("SELECT xp,coins FROM stats WHERE guild_id=? AND user_id=?",(i.guild_id,m.id))
         xp=r["xp"] if r else 0; e=discord.Embed(title=f"Perfil de {m.display_name}")
         e.add_field(name="Nivel",value=level_for(xp)); e.add_field(name="XP",value=xp); e.add_field(name="Monedas",value=r["coins"] if r else 0)
         await i.response.send_message(embed=e)
     @app_commands.command(name="daily",description="Reclama monedas diarias.")
-    async def daily(self,i):
+    async def daily(self,i:discord.Interaction):
         today=date.today().isoformat(); r=await self.bot.db.one("SELECT last_daily FROM stats WHERE guild_id=? AND user_id=?",(i.guild_id,i.user.id))
         if r and r["last_daily"]==today: return await i.response.send_message("Ya reclamaste hoy.",ephemeral=True)
         amount=random.randint(100,175)
