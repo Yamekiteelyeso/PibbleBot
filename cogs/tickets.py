@@ -1,4 +1,6 @@
 import discord
+import html
+import io
 from discord import app_commands
 from discord.ext import commands
 from cogs.moderation import staff
@@ -17,8 +19,43 @@ class TicketControls(discord.ui.View):
         r=await self.bot.db.one("SELECT id,opener_id,status FROM tickets WHERE channel_id=?",(i.channel_id,))
         if not r or r["status"]!="open": return await i.response.send_message("Ya cerrado.",ephemeral=True)
         if i.user.id!=r["opener_id"] and not i.user.guild_permissions.manage_channels: return await i.response.send_message("No autorizado.",ephemeral=True)
+        # Build a safe HTML transcript before deleting the private channel.
+        lines = []
+        async for message in i.channel.history(limit=500, oldest_first=True):
+            stamp = message.created_at.strftime("%Y-%m-%d %H:%M:%S UTC")
+            author = html.escape(f"{message.author} ({message.author.id})")
+            body = html.escape(message.content or "[Sin texto]").replace("\\n", "<br>")
+            attachments = "".join(
+                f'<div class="attachment"><a href="{html.escape(a.url, quote=True)}">{html.escape(a.filename)}</a></div>'
+                for a in message.attachments
+            )
+            lines.append(
+                f'<article><header>{author} <time>{stamp}</time></header>'
+                f'<div class="body">{body}</div>{attachments}</article>'
+            )
+        document = (
+            "<!doctype html><html lang='es'><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<title>Transcripción de ticket</title><style>"
+            "body{font:15px system-ui;background:#10131b;color:#e8eaf0;margin:0;padding:24px}"
+            "main{max-width:900px;margin:auto}h1{font-size:22px}article{padding:14px 0;border-bottom:1px solid #303746}"
+            "header{font-weight:600;color:#b9c7ff}time{font-weight:400;color:#929bad;font-size:12px;margin-left:8px}"
+            ".body{white-space:normal;overflow-wrap:anywhere;margin-top:7px}.attachment{font-size:13px;margin-top:6px}"
+            "a{color:#9db7ff}</style><main>"
+            f"<h1>Transcripción · {html.escape(i.channel.name)}</h1>"
+            f"<p>Servidor: {html.escape(i.guild.name)} · Canal: {i.channel.id}</p>"
+            + "".join(lines) + "</main></html>"
+        )
+        transcript = discord.File(
+            io.BytesIO(document.encode("utf-8")),
+            filename=f"ticket-{i.channel.id}-transcript.html",
+        )
         await self.bot.db.execute("UPDATE tickets SET status='closed' WHERE id=?",(r["id"],))
-        await i.response.send_message("Ticket cerrado; el canal se eliminará en unos segundos.")
+        await i.response.send_message(
+            "Ticket cerrado. Se adjunta la transcripción HTML (máximo 500 mensajes).",
+            file=transcript,
+            ephemeral=True,
+        )
         await i.channel.delete(delay=8,reason=f"Ticket cerrado por {i.user}")
 class TicketPanel(discord.ui.View):
     def __init__(self,bot): super().__init__(timeout=None); self.bot=bot
