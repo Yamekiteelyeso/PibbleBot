@@ -6,7 +6,7 @@ Bot modular para Discord, Python 3.11+, discord.py 2.x y SQLite. Esta rama inclu
 - Python 3.11 o superior.
 - Activar en Discord Developer Portal los intents **Server Members Intent** y **Message Content Intent**.
 - Invitar con scopes `bot` y `applications.commands`.
-- Dar únicamente los permisos necesarios: gestionar mensajes, canales, roles, moderar miembros, expulsar/bane ar según los módulos activados, ver historial, añadir reacciones y ver invitaciones.
+- Dar únicamente los permisos necesarios: gestionar mensajes, canales, roles, moderar miembros, expulsar/banear según los módulos activados, ver historial, añadir reacciones y ver invitaciones.
 
 ```bash
 python -m venv .venv
@@ -54,7 +54,7 @@ Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{serve
 - `/backup-config` exporta configuración del bot; `/backup-database` genera una copia SQLite consistente de toda la instancia. El respaldo de base puede contener datos de varios servidores y debe manejarse como archivo sensible.
 - Los sorteos usan reacciones y requieren que el bot pueda leerlas.
 - Los cumpleaños se anuncian en UTC; zona horaria configurable y control de anuncios duplicados quedan pendientes.
-- `/ask` utiliza un proveedor compatible con OpenAI Chat Completions y requiere AI_API_KEY, AI_API_URL y AI_MODEL; no incluye crédito ni clave. El dashboard opcional es de solo lectura y se protege con DASHBOARD_API_TOKEN; no incluye OAuth ni panel de administración. Música usa Wavelink y requiere un nodo Lavalink externo con LAVALINK_URI y LAVALINK_PASSWORD. Pagos reales siguen requiriendo una cuenta/proveedor y configuración de comercio.
+- `/ask` utiliza un proveedor compatible con OpenAI Chat Completions y requiere AI_API_KEY, AI_API_URL y AI_MODEL; no incluye crédito ni clave. Música usa Wavelink y requiere un nodo Lavalink externo con LAVALINK_URI y LAVALINK_PASSWORD. Pagos reales siguen requiriendo una cuenta/proveedor y configuración de comercio.
 
 ## Pruebas y CI
 `pytest -q` ejecuta pruebas de SQLite, aislamiento por servidor, transferencias atómicas y migración de bases antiguas. GitHub Actions ejecuta `compileall` y pytest en cada push y pull request. La prueba de integración con Discord necesita un bot de pruebas y un servidor separado.
@@ -63,4 +63,4 @@ Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{serve
 Usa un servidor de pruebas antes de producción. Mantén el rol del bot por encima de los roles que deba gestionar y por debajo de los roles de máxima confianza. Limita permisos de staff y revisa los canales de logs. No ejecutes el bot como administrador del servidor si no es necesario.
 
 ## Estado del alcance
-Esta versión incluye módulos funcionales iniciales de moderación, sanciones temporales con expiración persistente, apelaciones, bienvenida/despedida, tickets con transcripciones HTML, antispam, alertas anti-nuke por audit log, logs, XP, economía básica, sugerencias, sorteos, autoroles, cumpleaños, invitaciones, recordatorios, notas de staff, encuestas, respuestas automáticas y exportación de configuración. Todavía faltan, entre otros, cuarentena/rollback anti-nuke, dashboard con OAuth y controles administrativos, pagos reales/suscripciones y más automatizaciones avanzadas. No se deben anunciar como disponibles hasta implementarlos y probarlos.
+Esta versión incluye módulos funcionales iniciales de moderación, sanciones temporales con expiración persistente, apelaciones, bienvenida/despedida, tickets con transcripciones HTML, antispam, alertas anti-nuke por audit log, logs, XP, economía básica, sugerencias, sorteos, autoroles, cumpleaños, invitaciones, recordatorios, notas de staff, encuestas, respuestas automáticas y exportación de configuración. Todavía faltan, entre otros, cuarentena/rollback anti-nuke, pagos reales/suscripciones y más automatizaciones avanzadas. No se deben anunciar como disponibles hasta implementarlos y probarlos.
