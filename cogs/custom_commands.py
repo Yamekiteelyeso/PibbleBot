@@ -4,17 +4,10 @@ from discord.ext import commands
 from cogs.moderation import staff
 
 
-class CustomCommands(commands.Cog):
+class CustomCommands(commands.GroupCog, group_name="custom",
+                    group_description="Comandos personalizados del servidor."):
     def __init__(self,bot):
         self.bot=bot
-        self.group=app_commands.Group(name="custom",description="Comandos personalizados del servidor.")
-        self.group.add_command(self.add)
-        self.group.add_command(self.remove)
-        self.group.add_command(self.run)
-        self.bot.tree.add_command(self.group)
-
-    def cog_unload(self):
-        self.bot.tree.remove_command("custom",type=discord.AppCommandType.chat_input)
 
     @app_commands.command(name="add",description="Crea o actualiza un comando personalizado.")
     @staff()
@@ -44,8 +37,10 @@ class CustomCommands(commands.Cog):
             (i.guild_id,name.casefold().strip()))
         if not row:
             return await i.response.send_message("Ese comando no existe.",ephemeral=True)
-        safe=row["response"].replace("{user}",i.user.mention).replace("{username}",discord.utils.escape_markdown(i.user.name))
-        await i.response.send_message(safe,allowed_mentions=discord.AllowedMentions(users=False,roles=False,everyone=False))
+        safe=row["response"].replace("{user}",i.user.mention).replace(
+            "{username}",discord.utils.escape_markdown(i.user.name))
+        await i.response.send_message(
+            safe,allowed_mentions=discord.AllowedMentions(users=False,roles=False,everyone=False))
 
 
 async def setup(bot):
