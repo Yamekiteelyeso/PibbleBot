@@ -9,9 +9,15 @@ def test_sqlite_initializes_and_isolates_guild_settings(tmp_path):
         try:
             first=await db.guild(100); await db.guild(200)
             assert first["anti_spam"]==1
+            assert first["anti_nuke_auto_timeout"]==0
             await db.set(100,welcome_channel_id=1234,welcome_message="Hola {user}")
-            assert (await db.guild(100))["welcome_channel_id"]==1234
+            await db.set(100,anti_nuke_enabled=1,anti_nuke_auto_timeout=1,anti_nuke_timeout_minutes=15)
+            row=await db.guild(100)
+            assert row["welcome_channel_id"]==1234
+            assert row["anti_nuke_auto_timeout"]==1
+            assert row["anti_nuke_timeout_minutes"]==15
             assert (await db.guild(200))["welcome_channel_id"] is None
+            assert (await db.guild(200))["anti_nuke_auto_timeout"]==0
         finally: await db.close()
     asyncio.run(run())
 
@@ -38,6 +44,8 @@ def test_migrates_existing_legacy_guild_config(tmp_path):
             row=await db.guild(55)
             assert "suggestion_channel_id" in row.keys()
             assert "birthday_channel_id" in row.keys()
+            assert row["anti_nuke_auto_timeout"]==0
+            assert row["anti_nuke_timeout_minutes"]==10
         finally: await db.close()
     asyncio.run(run())
 
@@ -53,7 +61,6 @@ def test_daily_claim_is_atomic_and_cannot_be_repeated(tmp_path):
         finally:
             await db.close()
     asyncio.run(run())
-
 
 def test_marketplace_purchase_updates_balance_stock_and_inventory(tmp_path):
     async def run():
