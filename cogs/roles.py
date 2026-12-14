@@ -25,7 +25,7 @@ class Roles(commands.Cog):
             return await i.response.send_message("Jerarquía de roles insuficiente.",ephemeral=True)
         if action=="add": await member.add_roles(role,reason=f"Gestionado por {i.user}")
         else: await member.remove_roles(role,reason=f"Gestionado por {i.user}")
-        await i.response.send_message(f"Rol {action.value}: {role.mention} → {member.mention}.",ephemeral=True)
+        await i.response.send_message(f"Rol {action}: {role.mention} → {member.mention}.",ephemeral=True)
     @role.autocomplete("action")
     async def action_choices(self,i,current):
         return [app_commands.Choice(name=x,value=x) for x in ["add","remove"] if current.lower() in x]
