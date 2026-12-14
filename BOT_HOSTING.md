@@ -1,6 +1,6 @@
 # Despliegue en Bot-Hosting.net
 
-Pibble Bot es un bot de Gateway de Discord. No necesita abrir un puerto HTTP para funcionar. El dashboard web es opcional y permanece apagado por defecto.
+Pibble Bot es un bot de Gateway de Discord. No necesita abrir ni exponer un puerto HTTP para funcionar.
 
 ## 1. Crear la aplicación
 
@@ -34,14 +34,8 @@ No subas el token a GitHub ni lo compartas. Activa **Server Members Intent** y *
 ### IA
 Para habilitar `/ask`, define `AI_API_KEY`, `AI_API_URL` y `AI_MODEL`. El proveedor debe aceptar el formato OpenAI Chat Completions. El bot no incluye una API key ni paga el servicio.
 
-### Música\nPara activar los comandos de música instala/configura un servidor Lavalink externo y define `LAVALINK_URI` y `LAVALINK_PASSWORD`. Bot-Hosting ejecuta el bot; no aloja automáticamente el nodo Lavalink. Si no configuras ambos valores, los comandos de música indican que el servicio no está configurado.\n\n### Dashboard web
-Para habilitar el dashboard de solo lectura define:
-- `DASHBOARD_ENABLED=1`
-- `DASHBOARD_API_TOKEN`: una clave larga, aleatoria y privada.
-- `DASHBOARD_HOST=0.0.0.0` si el proveedor necesita exponer la aplicación web.
-- `DASHBOARD_PORT`: puerto web asignado por el panel.
-
-El dashboard ofrece `/`, `/health`, `/api/guilds` y `/api/guilds/{id}/overview`. Las rutas API requieren `Authorization: Bearer TU_TOKEN`. No es OAuth ni un panel de administración con botones: es una vista de solo lectura protegida por token. No lo expongas sin HTTPS/proxy del proveedor.
+### Música
+Para activar los comandos de música instala/configura un servidor Lavalink externo y define `LAVALINK_URI` y `LAVALINK_PASSWORD`. Bot-Hosting ejecuta el bot; no aloja automáticamente el nodo Lavalink. Si no configuras ambos valores, los comandos de música indican que el servicio no está configurado.
 
 ## 5. Datos persistentes
 
@@ -55,6 +49,5 @@ En Console debe aparecer `Ready: nombre-del-bot`.
 - `falta DISCORD_TOKEN`: define la variable exacta.
 - `PrivilegedIntentsRequired`: activa los intents privilegiados.
 - `ModuleNotFoundError`: comprueba que `requirements.txt` esté en la raíz y Python 3.11 esté seleccionado.
-- El dashboard no inicia: revisa que `DASHBOARD_ENABLED` tenga token y puerto válidos.
 
 Para Pterodactyl genérico usa `python -u main.py`. El `Dockerfile`, `Procfile` y `start.sh` son alternativas para hostings que los soporten.
