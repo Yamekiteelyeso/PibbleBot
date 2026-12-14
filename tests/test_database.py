@@ -40,3 +40,37 @@ def test_migrates_existing_legacy_guild_config(tmp_path):
             assert "birthday_channel_id" in row.keys()
         finally: await db.close()
     asyncio.run(run())
+
+def test_daily_claim_is_atomic_and_cannot_be_repeated(tmp_path):
+    async def run():
+        db=Database(str(tmp_path/"daily.sqlite3")); await db.connect()
+        try:
+            assert await db.claim_daily(1,10,"2026-12-13",100)
+            assert not await db.claim_daily(1,10,"2026-12-13",100)
+            row=await db.one("SELECT coins,last_daily FROM stats WHERE guild_id=1 AND user_id=10")
+            assert row["coins"]==100
+            assert row["last_daily"]=="2026-12-13"
+        finally:
+            await db.close()
+    asyncio.run(run())
+
+
+def test_marketplace_purchase_updates_balance_stock_and_inventory(tmp_path):
+    async def run():
+        db=Database(str(tmp_path/"shop.sqlite3")); await db.connect()
+        try:
+            await db.execute("INSERT INTO stats(guild_id,user_id,coins) VALUES(1,10,500)")
+            item=await db.execute(
+                "INSERT INTO shop_items(guild_id,name,description,price,stock) VALUES(1,'VIP','Rol VIP',200,1)"
+            )
+            assert await db.purchase_item(1,10,item)=="ok"
+            assert await db.purchase_item(1,10,item)=="stock"
+            balance=await db.one("SELECT coins FROM stats WHERE guild_id=1 AND user_id=10")
+            inventory=await db.one("SELECT quantity FROM inventory WHERE guild_id=1 AND user_id=10 AND item_id=?",(item,))
+            stock=await db.one("SELECT stock FROM shop_items WHERE id=?",(item,))
+            assert balance["coins"]==300
+            assert inventory["quantity"]==1
+            assert stock["stock"]==0
+        finally:
+            await db.close()
+    asyncio.run(run())
