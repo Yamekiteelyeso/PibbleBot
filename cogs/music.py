@@ -43,7 +43,7 @@ class Music(commands.Cog):
         if player is None and connect:
             try:
                 player=await member.voice.channel.connect(cls=wavelink.Player)
-            except (discord.HTTPException,wavelink.LavalinkException):
+            except Exception:
                 await interaction.response.send_message("No se pudo conectar al canal de voz.",ephemeral=True)
                 return None
         if player is None:
@@ -73,16 +73,16 @@ class Music(commands.Cog):
             await interaction.followup.send(
                 f"Añadido: **{tracks[0].title}**" + (f" y {len(tracks)-1} pistas más." if len(tracks)>1 else "."),
                 ephemeral=True)
-        except (wavelink.LavalinkException,discord.HTTPException):
+        except Exception:
             await interaction.followup.send("El servidor de música no pudo procesar esa pista.",ephemeral=True)
 
     @commands.Cog.listener()
     async def on_wavelink_track_end(self,payload):
         player=payload.player
-        if player and not player.queue.is_empty and not player.playing:
+        if player and len(player.queue) > 0 and not player.playing:
             try:
                 await player.play(player.queue.get())
-            except (wavelink.LavalinkException,discord.HTTPException):
+            except Exception:
                 log.exception("Failed to start next queued track.")
 
     @app_commands.command(name="skip",description="Salta la canción actual.")
