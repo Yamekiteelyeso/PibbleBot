@@ -34,7 +34,7 @@ No subas el token a GitHub ni lo compartas. Activa **Server Members Intent** y *
 ### IA
 Para habilitar `/ask`, define `AI_API_KEY`, `AI_API_URL` y `AI_MODEL`. El proveedor debe aceptar el formato OpenAI Chat Completions. El bot no incluye una API key ni paga el servicio.
 
-### Dashboard web
+### Música\nPara activar los comandos de música instala/configura un servidor Lavalink externo y define `LAVALINK_URI` y `LAVALINK_PASSWORD`. Bot-Hosting ejecuta el bot; no aloja automáticamente el nodo Lavalink. Si no configuras ambos valores, los comandos de música indican que el servicio no está configurado.\n\n### Dashboard web
 Para habilitar el dashboard de solo lectura define:
 - `DASHBOARD_ENABLED=1`
 - `DASHBOARD_API_TOKEN`: una clave larga, aleatoria y privada.
