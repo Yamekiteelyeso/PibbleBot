@@ -1,5 +1,6 @@
 import asyncio
 import time
+from datetime import timedelta
 from collections import defaultdict, deque
 
 import discord
@@ -51,14 +52,12 @@ class AntiNuke(commands.Cog):
         me = guild.me
         if not me or not me.guild_permissions.moderate_members:
             return False, "al bot le falta Moderar miembros"
-        if actor.top_role >= me.top_role or not actor.is_timed_out():
-            # The role check is the important guard; existing timeouts can be extended.
-            if actor.top_role >= me.top_role:
-                return False, "jerarquía de roles insuficiente"
+        if actor.top_role >= me.top_role:
+            return False, "jerarquía de roles insuficiente"
         minutes = max(1, min(int(config["anti_nuke_timeout_minutes"] or 10), 1440))
         try:
             await actor.timeout(
-                discord.utils.utcnow() + discord.timedelta(minutes=minutes),
+                discord.utils.utcnow() + timedelta(minutes=minutes),
                 reason="Pibble Bot: umbral anti-nuke superado",
             )
             return True, f"responsable aislado mediante timeout de {minutes} minutos"
@@ -83,6 +82,9 @@ class AntiNuke(commands.Cog):
         await self.bot.db.execute(
             "INSERT INTO audit_events(guild_id,actor_id,action,target) VALUES(?,?,?,?)",
             (guild.id, actor.id, entry.action.name, str(getattr(entry.target, "id", ""))),
+        )
+        await self.bot.db.execute(
+            "DELETE FROM audit_events WHERE created_at < datetime('now', '-90 days')"
         )
 
         now = time.monotonic()
@@ -160,7 +162,7 @@ class AntiNuke(commands.Cog):
             discord.AuditLogAction.webhook_create,
             discord.AuditLogAction.webhook_delete,
             discord.AuditLogAction.webhook_update,
-        }, channel.id)
+        })
 
 
 async def setup(bot):
