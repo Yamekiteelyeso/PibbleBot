@@ -41,3 +41,5 @@ class Community(commands.Cog):
                 (i.guild_id,i.user.id,mission["id"]))
         await i.response.send_message(f"Recibiste {amount} monedas.",ephemeral=True)
 
+async def setup(bot):
+    await bot.add_cog(Community(bot))
