@@ -6,10 +6,10 @@ class HelpView(discord.ui.View):
         self.pages=[
           ("Moderación","/ban · /unban · /kick · /timeout · /untimeout · /warn · /warnlist · /purge · /slowmode · /lock · /unlock"),
           ("Tickets y soporte","/ticket-config · /ticket-panel · Botones para crear, reclamar y cerrar tickets."),
-          ("Comunidad","/rank · /daily · /balance · /work · /pay · /richest · /birthday · /remind · /poll"),
+          ("Comunidad y economía","/rank · /daily · /balance · /work · /pay · /richest · /shop · /buy · /inventory · /missions · /mission-claim · /achievements"),
           ("Administración","/setup · /security · /autorole · /role · /config-welcome · /config-goodbye · /config-modlogs"),
-          ("Participación","/suggest · /suggestion-setup · /suggestion-status · /giveaway · /staff-note · /staff-history"),
-          ("Utilidades","/ping · /avatar · /userinfo · /backup-config · /autoresponse-add · /autoresponse-remove")
+          ("Participación","/suggest · /suggestion-setup · /suggestion-status · /giveaway · /staff-note · /staff-history · /staff-panel · /mission-create · /shop-add"),
+          ("Utilidades","/ping · /avatar · /userinfo · /ask · /backup-config · /backup-database · /autoresponse-add · /autoresponse-remove")
         ]
         self.refresh()
     def refresh(self):
