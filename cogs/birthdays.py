@@ -3,7 +3,10 @@ from discord import app_commands
 from discord.ext import commands,tasks
 from datetime import datetime,timezone
 class Birthdays(commands.Cog):
-    def __init__(self,bot): self.bot=bot; self.announce.start()
+    def __init__(self,bot): self.bot=bot
+    @commands.Cog.listener()
+    async def on_ready(self):
+        if not self.announce.is_running(): self.announce.start()
     def cog_unload(self): self.announce.cancel()
     @app_commands.command(name="birthday",description="Registra tu cumpleaños (mes y día).")
     async def birthday(self,i:discord.Interaction,month:app_commands.Range[int,1,12],day:app_commands.Range[int,1,31]):
