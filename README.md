@@ -43,7 +43,7 @@ Consulta [BOT_HOSTING.md](BOT_HOSTING.md). Configura Python 3.11, instala `pip i
 `/suggest`, `/suggestion-status`, `/giveaway`, `/poll`, `/staff-note`, `/staff-history`, `/staff-panel`, `/staff-setup`, `/backup-config`, `/backup-database`, `/autoresponse-add`, `/autoresponse-remove`, `/mission-create`, `/shop-add`, `/shop-remove`.
 
 ### Utilidades
-`/ping`, `/avatar`, `/userinfo`, `/ask` (requiere proveedor IA configurado), `/help` (también disponible como comando de prefijo híbrido).
+`/ping`, `/avatar`, `/userinfo`, `/ask` (requiere proveedor IA configurado), `/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/queue`, `/leave` (requieren Lavalink), `/custom add`, `/custom remove`, `/custom run`, `/help` (también disponible como comando de prefijo híbrido).
 
 Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{server}` y `{member_count}`.
 
@@ -54,7 +54,7 @@ Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{serve
 - `/backup-config` exporta configuración del bot; `/backup-database` genera una copia SQLite consistente de toda la instancia. El respaldo de base puede contener datos de varios servidores y debe manejarse como archivo sensible.
 - Los sorteos usan reacciones y requieren que el bot pueda leerlas.
 - Los cumpleaños se anuncian en UTC; zona horaria configurable y control de anuncios duplicados quedan pendientes.
-- `/ask` utiliza un proveedor compatible con OpenAI Chat Completions y requiere AI_API_KEY, AI_API_URL y AI_MODEL; no incluye crédito ni clave. El dashboard opcional es de solo lectura y se protege con DASHBOARD_API_TOKEN; no incluye OAuth ni panel de administración. Música, pagos reales y proveedores externos siguen requiriendo servicios/cuentas y pruebas específicas.
+- `/ask` utiliza un proveedor compatible con OpenAI Chat Completions y requiere AI_API_KEY, AI_API_URL y AI_MODEL; no incluye crédito ni clave. El dashboard opcional es de solo lectura y se protege con DASHBOARD_API_TOKEN; no incluye OAuth ni panel de administración. Música usa Wavelink y requiere un nodo Lavalink externo con LAVALINK_URI y LAVALINK_PASSWORD. Pagos reales siguen requiriendo una cuenta/proveedor y configuración de comercio.
 
 ## Pruebas y CI
 `pytest -q` ejecuta pruebas de SQLite, aislamiento por servidor, transferencias atómicas y migración de bases antiguas. GitHub Actions ejecuta `compileall` y pytest en cada push y pull request. La prueba de integración con Discord necesita un bot de pruebas y un servidor separado.
@@ -63,4 +63,4 @@ Las plantillas de bienvenida y despedida admiten `{user}`, `{username}`, `{serve
 Usa un servidor de pruebas antes de producción. Mantén el rol del bot por encima de los roles que deba gestionar y por debajo de los roles de máxima confianza. Limita permisos de staff y revisa los canales de logs. No ejecutes el bot como administrador del servidor si no es necesario.
 
 ## Estado del alcance
-Esta versión incluye módulos funcionales iniciales de moderación, sanciones temporales con expiración persistente, apelaciones, bienvenida/despedida, tickets con transcripciones HTML, antispam, alertas anti-nuke por audit log, logs, XP, economía básica, sugerencias, sorteos, autoroles, cumpleaños, invitaciones, recordatorios, notas de staff, encuestas, respuestas automáticas y exportación de configuración. Todavía faltan, entre otros, cuarentena/rollback anti-nuke, dashboard con OAuth y controles administrativos, música con nodo Lavalink, pagos reales, sistema de suscripciones y más automatizaciones avanzadas. No se deben anunciar como disponibles hasta implementarlos y probarlos.
+Esta versión incluye módulos funcionales iniciales de moderación, sanciones temporales con expiración persistente, apelaciones, bienvenida/despedida, tickets con transcripciones HTML, antispam, alertas anti-nuke por audit log, logs, XP, economía básica, sugerencias, sorteos, autoroles, cumpleaños, invitaciones, recordatorios, notas de staff, encuestas, respuestas automáticas y exportación de configuración. Todavía faltan, entre otros, cuarentena/rollback anti-nuke, dashboard con OAuth y controles administrativos, pagos reales/suscripciones y más automatizaciones avanzadas. No se deben anunciar como disponibles hasta implementarlos y probarlos.
