@@ -11,8 +11,10 @@ class AdvancedModeration(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    async def cog_load(self):
-        self.expire_timed_bans.start()
+    @commands.Cog.listener()
+    async def on_ready(self):
+        if not self.expire_timed_bans.is_running():
+            self.expire_timed_bans.start()
 
     def cog_unload(self):
         self.expire_timed_bans.cancel()
