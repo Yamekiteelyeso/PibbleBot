@@ -30,5 +30,14 @@ class Community(commands.Cog):
         claimed=await self.bot.db.claim_daily(i.guild_id,i.user.id,today,amount)
         if not claimed:
             return await i.response.send_message("Ya reclamaste hoy.",ephemeral=True)
+        today_missions=date.today().isoformat()
+        mission=await self.bot.db.one(
+            "SELECT id FROM missions WHERE guild_id=? AND code='daily_1' AND period_key=?",
+            (i.guild_id,today_missions))
+        if mission:
+            await self.bot.db.execute(
+                "INSERT INTO mission_progress(guild_id,user_id,mission_id,progress) VALUES(?,?,?,1) "
+                "ON CONFLICT(guild_id,user_id,mission_id) DO UPDATE SET progress=1",
+                (i.guild_id,i.user.id,mission["id"]))
         await i.response.send_message(f"Recibiste {amount} monedas.",ephemeral=True)
 
