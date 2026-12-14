@@ -30,6 +30,9 @@ class Community(commands.Cog):
         claimed=await self.bot.db.claim_daily(i.guild_id,i.user.id,today,amount)
         if not claimed:
             return await i.response.send_message("Ya reclamaste hoy.",ephemeral=True)
+        progression=self.bot.get_cog("Progression")
+        if progression:
+            await progression.ensure_missions(i.guild_id)
         today_missions=date.today().isoformat()
         mission=await self.bot.db.one(
             "SELECT id FROM missions WHERE guild_id=? AND code='daily_1' AND period_key=?",
