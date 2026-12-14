@@ -5,7 +5,10 @@ from discord.ext import commands,tasks
 from cogs.moderation import staff
 
 class Giveaways(commands.Cog):
-    def __init__(self,bot): self.bot=bot; self.finish.start()
+    def __init__(self,bot): self.bot=bot
+    @commands.Cog.listener()
+    async def on_ready(self):
+        if not self.finish.is_running(): self.finish.start()
     def cog_unload(self): self.finish.cancel()
     @app_commands.command(name="giveaway",description="Crea un sorteo con duración en minutos.")
     @staff()
