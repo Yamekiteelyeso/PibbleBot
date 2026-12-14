@@ -25,9 +25,10 @@ class Community(commands.Cog):
         await i.response.send_message(embed=e)
     @app_commands.command(name="daily",description="Reclama monedas diarias.")
     async def daily(self,i:discord.Interaction):
-        today=date.today().isoformat(); r=await self.bot.db.one("SELECT last_daily FROM stats WHERE guild_id=? AND user_id=?",(i.guild_id,i.user.id))
-        if r and r["last_daily"]==today: return await i.response.send_message("Ya reclamaste hoy.",ephemeral=True)
+        today=date.today().isoformat()
         amount=random.randint(100,175)
-        await self.bot.db.execute("INSERT INTO stats(guild_id,user_id,coins,last_daily) VALUES(?,?,?,?) ON CONFLICT(guild_id,user_id) DO UPDATE SET coins=coins+excluded.coins,last_daily=excluded.last_daily",(i.guild_id,i.user.id,amount,today))
+        claimed=await self.bot.db.claim_daily(i.guild_id,i.user.id,today,amount)
+        if not claimed:
+            return await i.response.send_message("Ya reclamaste hoy.",ephemeral=True)
         await i.response.send_message(f"Recibiste {amount} monedas.",ephemeral=True)
-async def setup(bot): await bot.add_cog(Community(bot))
+
