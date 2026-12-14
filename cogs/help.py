@@ -9,7 +9,7 @@ class HelpView(discord.ui.View):
           ("Comunidad y economía","/rank · /daily · /balance · /work · /pay · /richest · /shop · /buy · /inventory · /missions · /mission-claim · /achievements"),
           ("Administración","/setup · /security · /autorole · /role · /config-welcome · /config-goodbye · /config-modlogs"),
           ("Participación","/suggest · /suggestion-setup · /suggestion-status · /giveaway · /staff-note · /staff-history · /staff-panel · /mission-create · /shop-add"),
-          ("Utilidades","/ping · /avatar · /userinfo · /ask · /backup-config · /backup-database · /autoresponse-add · /autoresponse-remove")
+          ("Utilidades","/ping · /avatar · /userinfo · /ask · /backup-config · /backup-database · /custom add · /custom remove · /custom run · /autoresponse-add · /autoresponse-remove")
         ]
         self.refresh()
     def refresh(self):
