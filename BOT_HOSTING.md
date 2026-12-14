@@ -1,28 +1,24 @@
 # Despliegue en Bot-Hosting.net
 
-Esta guía está adaptada al panel de Bot-Hosting.net. Pibble Bot es una aplicación Python que mantiene una conexión saliente con Discord; no necesita dominio, servidor web ni puerto público.
+Pibble Bot es un bot de Gateway de Discord. No necesita abrir un puerto HTTP para funcionar. El dashboard web es opcional y permanece apagado por defecto.
 
 ## 1. Crear la aplicación
 
 1. En Bot-Hosting.net crea un deployment de tipo **Application**.
-2. Selecciona el runtime **Python** y la versión **3.11** (es la versión fijada y probada en este proyecto).
-3. Importa el repositorio GitHub `Yamekiteelyeso/PibbleBot` o sube el ZIP de la rama `develop/mega-bot-core`.
-4. Asegúrate de que `main.py`, `requirements.txt`, `config.py`, `database.py`, `core/` y `cogs/` queden directamente en la raíz del deployment, no dentro de una carpeta extraída.
+2. Selecciona runtime **Python 3.11**.
+3. Importa `Yamekiteelyeso/PibbleBot` o sube el ZIP de la rama `develop/mega-bot-core`.
+4. Asegúrate de que `main.py`, `requirements.txt`, `config.py`, `database.py`, `core/` y `cogs/` queden directamente en la raíz.
 
 ## 2. Startup
-
-En la pestaña **Startup** configura:
 
 - Runtime: **Python**
 - Version: **3.11**
 - Entry file: **main.py**
 - Start command: **Default**
 
-Bot-Hosting instala automáticamente los paquetes de `requirements.txt` y después ejecuta el entry file con Python sin buffer. No escribas `pip install` dentro de `requirements.txt` ni necesitas ejecutar manualmente el instalador en el comando de inicio. Los paquetes están fijados a versiones concretas para evitar que una actualización automática rompa el bot.
+El panel instala los paquetes de `requirements.txt` y ejecuta el entry file. No necesitas abrir un puerto para el bot.
 
-## 3. Variables de entorno
-
-En **Environment**, agrega:
+## 3. Variables de entorno obligatorias
 
 | Variable | Valor |
 |---|---|
@@ -31,29 +27,34 @@ En **Environment**, agrega:
 | `LOG_LEVEL` | `INFO` |
 | `OWNER_IDS` | IDs de propietarios separados por comas |
 
-No subas un archivo `.env` con el token. El código lee las variables del panel directamente.
+No subas el token a GitHub ni lo compartas. Activa **Server Members Intent** y **Message Content Intent** en Discord Developer Portal.
 
-## 4. Discord Developer Portal
+## 4. Funciones opcionales
 
-Activa **Server Members Intent** y **Message Content Intent**. Invita el bot con los scopes `bot` y `applications.commands`, y concede solo los permisos requeridos por las funciones que vas a usar. Para alertas anti-nuke también necesita **View Audit Log**.
+### IA
+Para habilitar `/ask`, define `AI_API_KEY`, `AI_API_URL` y `AI_MODEL`. El proveedor debe aceptar el formato OpenAI Chat Completions. El bot no incluye una API key ni paga el servicio.
+
+### Dashboard web
+Para habilitar el dashboard de solo lectura define:
+- `DASHBOARD_ENABLED=1`
+- `DASHBOARD_API_TOKEN`: una clave larga, aleatoria y privada.
+- `DASHBOARD_HOST=0.0.0.0` si el proveedor necesita exponer la aplicación web.
+- `DASHBOARD_PORT`: puerto web asignado por el panel.
+
+El dashboard ofrece `/`, `/health`, `/api/guilds` y `/api/guilds/{id}/overview`. Las rutas API requieren `Authorization: Bearer TU_TOKEN`. No es OAuth ni un panel de administración con botones: es una vista de solo lectura protegida por token. No lo expongas sin HTTPS/proxy del proveedor.
 
 ## 5. Datos persistentes
 
-La base SQLite se guarda en `data/pibble.sqlite3` dentro de los archivos del deployment. No borres esa carpeta al actualizar el código: contiene configuración, economía, XP, sanciones, apelaciones, sorteos y tickets. No ejecutes dos instancias del bot contra el mismo archivo SQLite.
+La base se guarda en `data/pibble.sqlite3`. Conserva esa carpeta al actualizar el código. Contiene configuración, economía, XP, inventario, misiones, logros, sanciones, apelaciones, sorteos y tickets. No ejecutes dos instancias contra el mismo archivo SQLite.
 
-Al descargar o mover manualmente la base, detén primero el bot y conserva también los archivos SQLite `-wal` y `-shm` si existen; copiar solo el archivo principal mientras SQLite está activo puede producir una copia incompleta.
+Usa `/backup-database` para exportar una copia consistente de SQLite. El archivo puede contener datos de todos los servidores que comparten esa instancia: compártelo únicamente con administradores autorizados.
 
 ## 6. Arranque y diagnóstico
 
-Pulsa **Start** y revisa Console. El mensaje esperado es `Ready: nombre-del-bot`.
+En Console debe aparecer `Ready: nombre-del-bot`.
+- `falta DISCORD_TOKEN`: define la variable exacta.
+- `PrivilegedIntentsRequired`: activa los intents privilegiados.
+- `ModuleNotFoundError`: comprueba que `requirements.txt` esté en la raíz y Python 3.11 esté seleccionado.
+- El dashboard no inicia: revisa que `DASHBOARD_ENABLED` tenga token y puerto válidos.
 
-- `falta DISCORD_TOKEN`: añade la variable exacta en Environment.
-- `PrivilegedIntentsRequired`: activa los intents privilegiados y reinicia.
-- `ModuleNotFoundError`: comprueba que `requirements.txt` esté en la raíz y que el runtime sea Python.
-- El bot no aparece en Discord: revisa el token, el scope `applications.commands` y que la sincronización de comandos haya terminado.
-
-No configures `SERVER_PORT`: un bot de Discord no abre un servidor HTTP. En el plan gratuito de Bot-Hosting revisa la renovación periódica del deployment según las reglas actuales del proveedor.
-
-## Otros hostings
-
-Para Pterodactyl genérico puedes usar el comando de inicio `python -u main.py`. El `Dockerfile`, `Procfile` y `start.sh` incluidos son alternativas para plataformas que los soporten; Bot-Hosting.net puede usar su configuración Startup por defecto.
+Para Pterodactyl genérico usa `python -u main.py`. El `Dockerfile`, `Procfile` y `start.sh` son alternativas para hostings que los soporten.
