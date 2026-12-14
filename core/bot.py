@@ -3,7 +3,6 @@ from pathlib import Path
 import discord
 from discord.ext import commands
 from database import Database
-from dashboard import Dashboard
 
 log=logging.getLogger("pibble")
 
@@ -17,7 +16,6 @@ class PibbleBot(commands.Bot):
         self.remove_command("help")
         self.settings=settings
         self.db=Database(settings.database_path)
-        self.dashboard=Dashboard(self)
 
     async def setup_hook(self):
         await self.db.connect()
@@ -28,10 +26,8 @@ class PibbleBot(commands.Bot):
         self.add_view(TicketPanel(self))
         self.add_view(TicketControls(self))
         await self.tree.sync()
-        await self.dashboard.start()
 
     async def close(self):
-        await self.dashboard.close()
         await self.db.close()
         await super().close()
 
